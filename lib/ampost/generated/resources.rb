@@ -4,6 +4,23 @@
 
 module Ampost
   module Resources
+    # `workspaces` operations: `client.workspaces`.
+    class Workspaces < Resource
+      # Get the current workspace
+      #
+      # Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. Any valid key may call it.
+      #
+      # MCP tool: `workspace_get`. Key scope: none (any key).
+      #
+      # `GET /api/workspaces/current`
+      #
+      # @param options [Hash] `timeout:`, `max_retries:` and `extra_headers:` for this call.
+      # @return [Hash] The `Workspace`.
+      def workspace_get(**options)
+        @client.request("GET", "/api/workspaces/current", options: options)
+      end
+    end
+
     # `platforms` operations: `client.platforms`.
     class Platforms < Resource
       # List platforms and their capabilities
@@ -830,6 +847,9 @@ module Ampost
 
     # Every resource of the API, one reader per tag. Ampost::Client includes it.
     module Readers
+      # @return [Ampost::Resources::Workspaces]
+      attr_reader :workspaces
+
       # @return [Ampost::Resources::Platforms]
       attr_reader :platforms
 
@@ -860,6 +880,7 @@ module Ampost
       private
 
       def init_resources
+        @workspaces = Workspaces.new(self)
         @platforms = Platforms.new(self)
         @posts = Posts.new(self)
         @media = Media.new(self)
@@ -875,6 +896,7 @@ module Ampost
 
   # Every operation, for tests and tooling.
   OPERATIONS = [
+    { operation_id: "workspace_get", resource: "workspaces", method: "workspace_get", http_method: "GET", path: "/api/workspaces/current", idempotent: false, paginated: false }.freeze,
     { operation_id: "platforms_list", resource: "platforms", method: "list", http_method: "GET", path: "/api/platforms", idempotent: false, paginated: true }.freeze,
     { operation_id: "posts_list", resource: "posts", method: "list", http_method: "GET", path: "/api/posts", idempotent: false, paginated: true }.freeze,
     { operation_id: "posts_create", resource: "posts", method: "create", http_method: "POST", path: "/api/posts", idempotent: true, paginated: false }.freeze,
