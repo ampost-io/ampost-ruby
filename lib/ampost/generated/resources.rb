@@ -8,7 +8,7 @@ module Ampost
     class Workspaces < Resource
       # Get the current workspace
       #
-      # Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. Any valid key may call it.
+      # Return the workspace this key or connection acts in: its `id`, `name` and whether it is your `personal` one, your `userId` and `role` there, `access` (the scopes and platform sets this call may use, already narrowed to your role) and its `members` with their user id, name, email and role. Every post, account and platform set you reach belongs to this workspace; a key or connection works in one workspace only, so to act in another, use a key made there. A post's `createdBy` is one of the members' `userId`: use this to say who created a post. `xUnits`: the plan's X units this 30-day period (null: no limit); posts_validate gives a post's cost. Any valid key may call it.
       #
       # MCP tool: `workspace_get`. Key scope: none (any key).
       #
@@ -92,7 +92,7 @@ module Ampost
       # @option body [Hash] :metadata Your own JSON object (max 4096 bytes), such as your ids. Returned on the post and in every webhook post event. Set on create only.
       # @param idempotency_key [String, nil] Sent as `Idempotency-Key`; default: a new UUID.
       # @param options [Hash] `timeout:`, `max_retries:` and `extra_headers:` for this call.
-      # @return [Hash] The `Post`.
+      # @return [Hash] The `CreatedPost`.
       def create(body, **options)
         @client.request("POST", "/api/posts", body: body, idempotent: true, options: options)
       end
