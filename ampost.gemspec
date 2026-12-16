@@ -8,7 +8,7 @@ Gem::Specification.new do |spec|
   spec.authors = ["Ampost"]
   spec.email = ["support@ampost.io"]
   spec.summary = "Official Ruby client for the Ampost API: publish and schedule posts on Instagram, " \
-                 "Facebook, Threads, X, YouTube, Pinterest, Bluesky, Telegram and Discord"
+                 "Facebook, Threads, TikTok, X, YouTube, Pinterest, Bluesky, Telegram and Discord"
   spec.description = "Publish, schedule and track social media posts with one API call. Every endpoint of the " \
                      "Ampost REST API, generated from its OpenAPI document, with retries, idempotency keys, " \
                      "typed errors, pagination and media upload. No runtime dependencies."
