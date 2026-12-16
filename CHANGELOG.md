@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+`media.upload_direct` (`POST /api/media/uploads/direct`): an upload URL for a file you have, PUT it
+yourself with no upload page. TikTok is live on Ampost; descriptions, error texts and the CSV import
+(`posts.import_csv` warnings, rows and details) follow the API.
+
 ## 0.2.0
 
 Approval mode and workspaces: `posts.submit`, `posts.approve`, `posts.reject` and `workspaces.workspace_get`
