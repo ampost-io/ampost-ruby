@@ -1,9 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 `posts.discard` (`DELETE /api/posts/{postId}`, operation `posts_discard`, formerly `posts_delete`)
 discards an unpublished post. `posts.delete` still works as a deprecated alias of it.
+
+The API now returns the plan's post limits, and the descriptions follow it: `posts` and `scheduledPosts` from
+`workspaces.workspace_get`, `scheduledPosts` from `posts.create` and `posts.validate`. Queues are on every plan.
 
 ## 0.3.0
 
