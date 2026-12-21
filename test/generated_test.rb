@@ -28,6 +28,24 @@ class GeneratedTest < AmpostTest
     assert_equal expected.sort, Ampost::OPERATIONS.select { |o| o[:idempotent] }.map { |o| o[:operation_id] }.sort
   end
 
+  def test_keeps_a_deprecated_method_for_every_former_operation_id
+    formers = spec_operations.flat_map { |id, op| (op["x-former-operation-ids"] || []).map { |f| [f, id] } }
+    assert_equal formers.sort, Ampost::DEPRECATED_METHODS.map { |m| [m[:former_operation_id], m[:operation_id]] }.sort
+    c = Ampost::Client.new(api_key: "k")
+    Ampost::DEPRECATED_METHODS.each do |m|
+      assert_respond_to c.public_send(m[:resource]), m[:method], m[:former_operation_id]
+    end
+  end
+
+  def test_posts_delete_is_a_deprecated_alias_of_discard
+    discarded = { "id" => "p1", "status" => "discarded" }
+    api = FakeTransport.new(json_response(discarded), json_response(discarded))
+    c = client(api)
+    assert_equal discarded, c.posts.discard("p1")
+    assert_equal discarded, c.posts.delete("p1")
+    assert_equal [%w[DELETE https://api.ampost.io/api/posts/p1]] * 2, api.requests.map { |r| [r.method, r.url] }
+  end
+
   def test_version_matches_the_changelog
     assert_match(/^## #{Regexp.escape(Ampost::VERSION)}\b/, File.read(File.join(ROOT, "CHANGELOG.md"), encoding: "utf-8"))
   end

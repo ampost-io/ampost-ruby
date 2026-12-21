@@ -183,7 +183,11 @@ def collect_operations(spec, schemas)
       op_id = op.fetch("operationId")
       tag = (op["tags"] || ["default"]).first
       prefix = "#{tag.tr("-", "_")}_"
-      name = METHOD_NAMES[op_id] || snake(op_id.start_with?(prefix) ? op_id.delete_prefix(prefix) : op_id)
+      method_name = ->(id) { METHOD_NAMES[id] || snake(id.start_with?(prefix) ? id.delete_prefix(prefix) : id) }
+      name = method_name.call(op_id)
+      # A renamed operation lists its old ids in `x-former-operation-ids`: each keeps a deprecated method
+      # under its derived name (when that differs) that calls the current one.
+      formers = (op["x-former-operation-ids"] || []).map { |id| { id: id, name: method_name.call(id) } }
       params = op["parameters"] || []
       path_params = params.select { |p| p["in"] == "path" }.map { |p| p["name"] }.sort_by { |n| path.index("{#{n}}") }
       query = params.select { |p| p["in"] == "query" }
@@ -202,6 +206,7 @@ def collect_operations(spec, schemas)
         id: op_id,
         tag: tag,
         name: name,
+        formers: formers,
         method: method.upcase,
         path: path,
         summary: op["summary"],
@@ -303,6 +308,32 @@ def method_source(op, schemas)
   lines.join("\n")
 end
 
+# A deprecated method under a former operation's name that calls the current one with the same arguments.
+def alias_source(op, former)
+  indent = "      "
+  args = op[:path_params].map { |p| rb_identifier(p) }
+  forward = args.dup
+  if op[:body_schema]
+    args << (op[:body_required] ? "body" : "body = nil")
+    forward << "body"
+  end
+  op[:query].sort_by { |q| q["required"] ? 0 : 1 }.each do |p|
+    name = rb_identifier(p["name"])
+    args << (p["required"] ? "#{name}:" : "#{name}: nil")
+    forward << "#{name}: #{name}"
+  end
+  args << "**options"
+  forward << "**options"
+  lines = comment(
+    "@deprecated Use {##{op[:name]}}. Renamed from `#{former[:id]}` to `#{op[:id]}`; it sends the same request.",
+    indent
+  )
+  lines << "#{indent}def #{former[:name]}(#{args.join(", ")})"
+  lines << "#{indent}  #{op[:name]}(#{forward.join(", ")})"
+  lines << "#{indent}end"
+  lines.join("\n")
+end
+
 def ruby_literal(value)
   case value
   when Hash then "{ #{value.map { |k, v| "#{k}: #{ruby_literal(v)}" }.join(", ")} }"
@@ -332,6 +363,15 @@ def resources_source(operations, schemas)
       names << op[:name]
       out << "" if op_index.positive?
       out << method_source(op, schemas)
+    end
+    operations.select { |op| op[:tag] == tag }.each do |op|
+      op[:formers].each do |former|
+        next if names.include?(former[:name]) # same method name as before, or taken by a current operation
+
+        names << former[:name]
+        out << ""
+        out << alias_source(op, former)
+      end
     end
     out << "    end"
   end
@@ -364,6 +404,19 @@ def resources_source(operations, schemas)
       paginated: op[:paginated]
     }
     out << "    #{ruby_literal(entry)}.freeze#{index == operations.size - 1 ? "" : ","}"
+  end
+  out << "  ].freeze"
+  out << ""
+  out << "  # Deprecated methods kept under a renamed operation's former name (`x-former-operation-ids`)."
+  out << "  DEPRECATED_METHODS = ["
+  deprecated = operations.flat_map do |op|
+    op[:formers].reject { |f| f[:name] == op[:name] }.map do |f|
+      { former_operation_id: f[:id], operation_id: op[:id], resource: snake(op[:tag]), method: f[:name],
+        replacement: op[:name] }
+    end
+  end
+  deprecated.each_with_index do |entry, index|
+    out << "    #{ruby_literal(entry)}.freeze#{index == deprecated.size - 1 ? "" : ","}"
   end
   out << "  ].freeze"
   out << "end"

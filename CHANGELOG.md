@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+`posts.discard` (`DELETE /api/posts/{postId}`, operation `posts_discard`, formerly `posts_delete`)
+discards an unpublished post. `posts.delete` still works as a deprecated alias of it.
+
 ## 0.3.0
 
 `media.upload_direct` (`POST /api/media/uploads/direct`): an upload URL for a file you have, PUT it

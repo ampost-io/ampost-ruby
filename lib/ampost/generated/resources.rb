@@ -184,18 +184,18 @@ module Ampost
         @client.request("PATCH", "/api/posts/#{path(post_id)}", body: body, options: options)
       end
 
-      # Delete a post
+      # Discard an unpublished post
       #
       # Discard a post that has not been published, including a scheduled one. The post stays readable with status `discarded`, and its media in Ampost storage is deleted. To take a published post down from the platforms, use posts_unpublish. Returns the discarded post. 404 POST_NOT_FOUND for an id that is not yours; 409 INVALID_STATUS_TRANSITION for a post that is posting, published, discarded or deleted. In approval mode, a key or member whose posts need approval discards only drafts (403 APPROVAL_REQUIRED otherwise).
       #
-      # MCP tool: `posts_delete`. Key scope: `posts:write` or `posts:propose`.
+      # MCP tool: `posts_discard`. Key scope: `posts:write` or `posts:propose`.
       #
       # `DELETE /api/posts/{postId}`
       #
       # @param post_id [String]
       # @param options [Hash] `timeout:`, `max_retries:` and `extra_headers:` for this call.
       # @return [Hash] The `Post`.
-      def delete(post_id, **options)
+      def discard(post_id, **options)
         @client.request("DELETE", "/api/posts/#{path(post_id)}", options: options)
       end
 
@@ -219,7 +219,7 @@ module Ampost
 
       # Unpublish a post
       #
-      # Take a published post down from the platforms: every account where it is published, or only the given `accountIds` (from `platformPosts[].accountId`). Each account's result is in `platformPosts`: `deleted`, or still `published` with `notice` saying why (`UNPUBLISH_NOT_SUPPORTED` on Instagram and TikTok, which have no delete API; the platform's own refusal otherwise, such as Telegram's 48-hour limit for bots). The post becomes `deleted` once no account has it; it stays readable in Ampost. YouTube deletes count in the channel's daily budget of edits and deletes (10, 3 on Free; `notice` `RATE_LIMITED` past it). Call platforms_list for `unpublish.supported` per platform. Deleting from X costs X units like a post. To discard a post that is not published yet, use posts_delete. 404 POST_NOT_FOUND for an id that is not yours; 409 INVALID_STATUS_TRANSITION when no given account has it published.
+      # Take a published post down from the platforms: every account where it is published, or only the given `accountIds` (from `platformPosts[].accountId`). Each account's result is in `platformPosts`: `deleted`, or still `published` with `notice` saying why (`UNPUBLISH_NOT_SUPPORTED` on Instagram and TikTok, which have no delete API; the platform's own refusal otherwise, such as Telegram's 48-hour limit for bots). The post becomes `deleted` once no account has it; it stays readable in Ampost. YouTube deletes count in the channel's daily budget of edits and deletes (10, 3 on Free; `notice` `RATE_LIMITED` past it). Call platforms_list for `unpublish.supported` per platform. Deleting from X costs X units like a post. To discard a post that is not published yet, use posts_discard. 404 POST_NOT_FOUND for an id that is not yours; 409 INVALID_STATUS_TRANSITION when no given account has it published.
       #
       # MCP tool: `posts_unpublish`. Key scope: `posts:write`.
       #
@@ -322,6 +322,11 @@ module Ampost
       # @return [Hash] The `Post`.
       def reject(post_id, body, **options)
         @client.request("POST", "/api/posts/#{path(post_id)}/reject", body: body, options: options)
+      end
+
+      # @deprecated Use {#discard}. Renamed from `posts_delete` to `posts_discard`; it sends the same request.
+      def delete(post_id, **options)
+        discard(post_id, **options)
       end
     end
 
@@ -973,7 +978,7 @@ module Ampost
     { operation_id: "posts_import_csv", resource: "posts", method: "import_csv", http_method: "POST", path: "/api/posts/bulk", idempotent: true, paginated: false }.freeze,
     { operation_id: "posts_get", resource: "posts", method: "get", http_method: "GET", path: "/api/posts/{postId}", idempotent: false, paginated: false }.freeze,
     { operation_id: "posts_update", resource: "posts", method: "update", http_method: "PATCH", path: "/api/posts/{postId}", idempotent: false, paginated: false }.freeze,
-    { operation_id: "posts_delete", resource: "posts", method: "delete", http_method: "DELETE", path: "/api/posts/{postId}", idempotent: false, paginated: false }.freeze,
+    { operation_id: "posts_discard", resource: "posts", method: "discard", http_method: "DELETE", path: "/api/posts/{postId}", idempotent: false, paginated: false }.freeze,
     { operation_id: "posts_publish", resource: "posts", method: "publish", http_method: "POST", path: "/api/posts/{postId}/publish", idempotent: true, paginated: false }.freeze,
     { operation_id: "posts_unpublish", resource: "posts", method: "unpublish", http_method: "POST", path: "/api/posts/{postId}/unpublish", idempotent: false, paginated: false }.freeze,
     { operation_id: "posts_edit_published", resource: "posts", method: "edit_published", http_method: "POST", path: "/api/posts/{postId}/edit-published", idempotent: false, paginated: false }.freeze,
@@ -1013,5 +1018,10 @@ module Ampost
     { operation_id: "webhooks_redeliver", resource: "webhooks", method: "redeliver", http_method: "POST", path: "/api/webhooks/endpoints/{webhookId}/deliveries/{deliveryId}/redeliver", idempotent: false, paginated: false }.freeze,
     { operation_id: "docs_search", resource: "docs", method: "search", http_method: "GET", path: "/api/docs/search", idempotent: false, paginated: false }.freeze,
     { operation_id: "feedback_submit", resource: "feedback", method: "submit", http_method: "POST", path: "/api/feedback", idempotent: true, paginated: false }.freeze
+  ].freeze
+
+  # Deprecated methods kept under a renamed operation's former name (`x-former-operation-ids`).
+  DEPRECATED_METHODS = [
+    { former_operation_id: "posts_delete", operation_id: "posts_discard", resource: "posts", method: "delete", replacement: "discard" }.freeze
   ].freeze
 end
