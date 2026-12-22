@@ -1,7 +1,7 @@
 # Ampost Ruby SDK
 
 The official Ruby client for the [Ampost API](https://ampost.io/docs?ref=github): publish, schedule
-and track posts on Instagram, Facebook, Threads, TikTok, X, YouTube, Pinterest, Bluesky, Telegram and
+and track posts on Instagram, Facebook, LinkedIn, Threads, TikTok, X, YouTube, Pinterest, Bluesky, Telegram and
 Discord with one call.
 
 - Every endpoint, generated from the [OpenAPI document](https://api.ampost.io/openapi.json), with YARD docs

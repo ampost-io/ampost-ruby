@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+LinkedIn is live on Ampost (personal profiles; no Company Pages or analytics). The README and the generated
+descriptions follow the API; no code change.
+
 ## 0.4.0
 
 `posts.discard` (`DELETE /api/posts/{postId}`, operation `posts_discard`, formerly `posts_delete`)
