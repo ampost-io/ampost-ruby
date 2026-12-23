@@ -272,6 +272,7 @@ auth, retries, idempotency, errors and pagination on `Net::HTTP`.
 - [API docs](https://ampost.io/docs?ref=github) and [llms.txt](https://ampost.io/llms.txt?ref=github)
 - [MCP server](https://ampost.io/docs/mcp?ref=github)
 - [Pricing](https://ampost.io/pricing?ref=github)
+- [Facts](https://ampost.io/facts?ref=github): prices, limits and supported networks
 - [Node.js SDK](https://github.com/ampost-io/ampost-node), [Python SDK](https://github.com/ampost-io/ampost-python), [Go SDK](https://github.com/ampost-io/ampost-go), [CLI](https://github.com/ampost-io/ampost-cli)
 
 ## License
