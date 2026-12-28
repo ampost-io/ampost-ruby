@@ -334,7 +334,7 @@ module Ampost
     class Media < Resource
       # Upload a file you have
       #
-      # For a file you (the agent or app) have: you upload it; never ask the user to open a page for it. Returns `uploadUrl` + `method` + `headers`: PUT the file there with `x-content-type` set to its MIME type, within 60 minutes. Then poll media_upload_status; once completed, its `files` are `media[]` items for posts_create. For files on the user's device use media_upload_create. Unused files are deleted after 24 hours. At most 20 links are open at once (`RATE_LIMITED` past that). Until its file arrives, a link holds `sizeBytes` of the plan's media storage (without it, up to 200 MB), and takes no larger file (`limits.maxSizeBytes`). No room: `QUOTA_EXCEEDED`.
+      # For a file you (the agent or app) have, when you run on the user's machine or your network allows the upload host `vercel.com`: you upload it, without asking the user. In a browser, phone or cloud chat without that access, or for a file only the user has, use media_upload_create straight away. Can't tell: try once, then switch without asking. Returns `uploadUrl` + `method` + `headers`: PUT the file there with `x-content-type` set to its MIME type, within 60 minutes. Then poll media_upload_status; once completed, its `files` are `media[]` items for posts_create. Unused files are deleted after 24 hours. At most 20 links are open at once (`RATE_LIMITED` past that). Until its file arrives, a link holds `sizeBytes` of the plan's media storage (without it, up to 200 MB), and takes no larger file (`limits.maxSizeBytes`). No room: `QUOTA_EXCEEDED`.
       #
       # MCP tool: `media_upload_direct`. Key scope: `media:write`.
       #
@@ -351,7 +351,7 @@ module Ampost
 
       # Start a media upload
       #
-      # For files on the user's computer or phone: they upload them on an Ampost page (media in posts_create must be public URLs). If you have the file, use media_upload_direct instead. Returns `uploadPageUrl`, an Ampost page where the user uploads files in a browser (an MCP client with URL elicitation asks the user to open it itself and leaves `uploadPageUrl` out), and `uploadUrl` + `method` + `headers` to PUT one file directly. Both stop accepting files after 60 minutes. Then poll media_upload_status; when it is completed, its `files` are `media[]` items for posts_create. Unused files are deleted after 24 hours. At most 20 links are open at once (`RATE_LIMITED` past that). Until its file arrives, a link holds `sizeBytes` of the plan's media storage (without it, up to 200 MB), and takes no larger file (`limits.maxSizeBytes`). No room: `QUOTA_EXCEEDED`.
+      # For files only on the user's computer or phone, or when your network rules out media_upload_direct: the user uploads them on an Ampost page. Returns `uploadPageUrl`, that page's link (left out when your MCP client opens it by URL elicitation), and `uploadUrl` + `method` + `headers` to PUT one file directly. Both take files for 60 minutes. Then poll media_upload_status; once completed, its `files` are `media[]` items for posts_create. Retention and limits: see media_upload_direct.
       #
       # MCP tool: `media_upload_create`. Key scope: `media:write`.
       #
